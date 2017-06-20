@@ -40,3 +40,50 @@ def find_keysize2(s):
         print binary(s[:keysize]), binary(s[keysize:keysize*2])
         distances.append((normalized_dist, keysize))
     return sorted(distances)
+
+
+
+def transpose_chunks(s, keysize):
+    chunks = [s[i:i+keysize] for i in xrange(0, len(s), keysize)]
+    transposed_chunks = [[chunk[i] for chunk in chunks if len(chunk) > i] for i in xrange(len(chunks[0]))]
+    return transposed_chunks
+
+def rev_single_xor(s, i):
+    return "".join([chr(ord(c)^i) for c in s])
+
+def score(s, i):
+    return sum(frequency_dict.get(chr(ord(c)^i), 0) for c in s)
+
+def solve_single_xor(s):
+    scored_pairs = []
+    for i in xrange(255):
+        scored_pairs.append((score(s, i), rev_single_xor(s, i), i))
+    return sorted(scored_pairs)[-1]
+
+#takes an int
+def rev_rep_xor(s, key):
+    restored = []
+    for i in xrange(len(s)):
+        restored.append(chr(ord(s[i])^key[i%len(key)]))
+    return "".join(restored)
+
+
+frequencies = "aeorisn1tl2md0cp3hbuk45g9687yfwjvzxqASERBTMLNPOIDCHGKFJUWYVZQX"
+frequencies = "etaoinshrdlcumwfgypbvkjxqz"
+frequency_dict = {frequencies[i]: len(frequencies)-i for i in xrange(len(frequencies))}
+
+
+def main():
+    min_dist, keysize = find_keysize(string)
+    t_chunks = transpose_chunks(string, keysize)
+    solution_triplets = []
+    key = []
+    for chunk in t_chunks:
+        solution_triplets.append(solve_single_xor(chunk))
+        key.append(solve_single_xor(chunk)[2])
+    print key
+    cracked = rev_rep_xor(string, key)
+    print "".join(cracked)
+
+#main()
+
